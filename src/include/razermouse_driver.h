@@ -209,4 +209,20 @@ ssize_t razer_attr_write_logo_led_rgb(IOUSBDeviceInterface **usb_dev, const char
 ssize_t razer_attr_read_get_battery(IOUSBDeviceInterface **usb_dev, char *buf);
 ssize_t razer_attr_read_is_charging(IOUSBDeviceInterface **usb_dev, char *buf);
 
+// Button mapping
+int razer_mouse_attr_write_button_mapping(IOUSBDeviceInterface **usb_dev,
+    unsigned char profile,
+    unsigned char button_id,
+    unsigned char layer,
+    unsigned char action_type,
+    const unsigned char *action_params);
+
+int razer_mouse_attr_read_button_mapping(IOUSBDeviceInterface **usb_dev,
+    unsigned char profile,
+    unsigned char button_id,
+    unsigned char layer,
+    unsigned char *response_buf);
+
+unsigned char razer_mouse_attr_read_side_panel_type(IOUSBDeviceInterface **usb_dev);
+
 #endif

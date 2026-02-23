@@ -2352,3 +2352,71 @@ void razer_attr_write_right_led_brightness(IOUSBDeviceInterface **usb_dev, unsig
 {
     return razer_attr_write_side_led_brightness(usb_dev, brightness, RIGHT_SIDE_LED);
 }
+
+/**
+ * Write button mapping to device.
+ *
+ * profile: profile slot (e.g. 0x01)
+ * button_id: button ID (e.g. 0x40-0x4b for 12-btn panel)
+ * layer: 0x00=normal, 0x01=hypershift
+ * action_type: 0x00=disabled, 0x01=mouse, 0x02=keyboard, 0x0a=multimedia, 0x0c=hypershift
+ * action_params: 6-byte array of action-specific parameters
+ */
+int razer_mouse_attr_write_button_mapping(IOUSBDeviceInterface **usb_dev,
+    unsigned char profile,
+    unsigned char button_id,
+    unsigned char layer,
+    unsigned char action_type,
+    const unsigned char *action_params)
+{
+    struct razer_report report = get_razer_report(0x02, 0x0c, 0x0a);
+    report.arguments[0] = profile;
+    report.arguments[1] = button_id;
+    report.arguments[2] = layer;
+    report.arguments[3] = action_type;
+    memcpy(&report.arguments[4], action_params, 6);
+
+    razer_send_payload(usb_dev, &report);
+    return 0;
+}
+
+/**
+ * Read button mapping from device.
+ *
+ * profile: profile slot (e.g. 0x01)
+ * button_id: button ID to query
+ * layer: 0x00=normal, 0x01=hypershift
+ * response_buf: output buffer to receive the 10-byte payload
+ *   [0]=profile, [1]=button_id, [2]=layer, [3]=action_type, [4..9]=action_params
+ */
+int razer_mouse_attr_read_button_mapping(IOUSBDeviceInterface **usb_dev,
+    unsigned char profile,
+    unsigned char button_id,
+    unsigned char layer,
+    unsigned char *response_buf)
+{
+    struct razer_report report = get_razer_report(0x02, 0x8c, 0x0a);
+    report.arguments[0] = profile;
+    report.arguments[1] = button_id;
+    report.arguments[2] = layer;
+
+    struct razer_report response_report = razer_send_payload(usb_dev, &report);
+    memcpy(response_buf, response_report.arguments, 10);
+    return 0;
+}
+
+/**
+ * Read side panel type from device.
+ *
+ * Returns panel ID:
+ *   0x00 = no panel / none detected
+ *   0x01 = 2-button panel
+ *   0x03 = 12-button panel
+ *   0x04 = 6-button panel
+ */
+unsigned char razer_mouse_attr_read_side_panel_type(IOUSBDeviceInterface **usb_dev)
+{
+    struct razer_report report = get_razer_report(0x00, 0xb9, 0x01);
+    struct razer_report response_report = razer_send_payload(usb_dev, &report);
+    return response_report.arguments[0];
+}
