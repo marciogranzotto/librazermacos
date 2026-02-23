@@ -2416,6 +2416,7 @@ int razer_mouse_attr_write_button_mapping(IOUSBDeviceInterface **usb_dev,
     const unsigned char *action_params)
 {
     struct razer_report report = get_razer_report(0x02, 0x0c, 0x0a);
+    report.transaction_id.id = 0x1f;
     report.arguments[0] = profile;
     report.arguments[1] = button_id;
     report.arguments[2] = layer;
@@ -2442,6 +2443,7 @@ int razer_mouse_attr_read_button_mapping(IOUSBDeviceInterface **usb_dev,
     unsigned char *response_buf)
 {
     struct razer_report report = get_razer_report(0x02, 0x8c, 0x0a);
+    report.transaction_id.id = 0x1f;
     report.arguments[0] = profile;
     report.arguments[1] = button_id;
     report.arguments[2] = layer;
@@ -2463,6 +2465,7 @@ int razer_mouse_attr_read_button_mapping(IOUSBDeviceInterface **usb_dev,
 unsigned char razer_mouse_attr_read_side_panel_type(IOUSBDeviceInterface **usb_dev)
 {
     struct razer_report report = get_razer_report(0x00, 0xb9, 0x01);
+    report.transaction_id.id = 0x1f;
     struct razer_report response_report = razer_send_payload(usb_dev, &report);
     return response_report.arguments[0];
 }
